@@ -1,15 +1,25 @@
-Prime Harmony
-=============
+# Prime Harmony
 
 Explore the harmonies of the primes.
 
-1) The mouse x position defines the width of the drawing area
-2) Each pixel is associated with a number n = x + width*y (x,y one-counting)
-3) Each number (i.e. pixel) in the box is coloured according to whether it is prime:
-    a) prime -> white
-    b) otherwise -> black
-4) redraw as the mouse moves
+[View the interactive sketch](https://smcateer.github.io/prime_harmony/)
 
-## Browser version
+## How it works
 
-Open `index.html` locally or visit [Prime Harmony on GitHub Pages](https://smcateer.github.io/prime_harmony/) once Pages is enabled on master (root). Move the pointer or use the width slider to explore the patterns. The browser version uses a sieve and correctly excludes 1 and includes 2.
+1. The horizontal mouse position defines the width of the drawing area.
+2. Each pixel corresponds to an integer n = x + width × y, where x is one-based and y is zero-based.
+3. Prime numbers are coloured white; all other numbers are black.
+4. The pattern is redrawn as the width changes. The prime factorisation of the width is displayed in the centre of the screen.
+
+## Controls
+
+- Move the mouse horizontally (or touch the canvas) to change the width.
+- Press **←** or **→** to decrease or increase the width by exactly one pixel. Hold either key to step continuously.
+
+## Implementation
+
+The original Processing sketch was created by Stephen Mc Ateer on 29 November 2014. The browser version was produced with AI assistance (ChatGPT) in December 2026, based on the original sketch. It uses JavaScript Canvas, the Sieve of Eratosthenes, and Roboto at weight 100 and width 100%. The primality logic correctly excludes 1 and includes 2.
+
+Open `index.html` locally or use the GitHub Pages link above.
+
+Released under the GNU General Public License, version 2.
