@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prime Harmony</title>
+<style>
+html,body{margin:0;background:#000;color:#aaa;font:14px system-ui,sans-serif;overflow:hidden}
+canvas{display:block;touch-action:none;image-rendering:pixelated}
+header{position:fixed;bottom:0;left:0;right:0;padding:8px 12px;background:#111d;display:flex;align-items:center;gap:12px}
+input{flex:1;min-width:40px;max-width:300px} a{color:#aaa}
+</style>
+</head>
+<body>
+<canvas id="art" aria-label="Prime numbers plotted as white pixels on black"></canvas>
+<header><strong>Prime Harmony</strong><label for="width">Width</label><input id="width" type="range" min="1" value="600"><output id="count"></output><a href="https://github.com/smcateer/prime_harmony">Source</a></header>
+<script>
+// Based on Stephen Mc Ateer's 2014 Prime Harmony sketch. GPL-2.0.
+"use strict";
+const canvas=document.querySelector("#art"), ctx=canvas.getContext("2d",{alpha:false});
+const slider=document.querySelector("#width"), count=document.querySelector("#count");
+function sieve(limit){
+  const prime=new Uint8Array(limit+1);
+  prime.fill(1,2);
+  for(let p=2;p*p<=limit;p++) if(prime[p])
+    for(let n=p*p;n<=limit;n+=p) prime[n]=0;
+  return prime;
+}
+let primes=new Uint8Array(0), w=600, pending=false;
+function draw(){
+  pending=false;
+  const W=canvas.width,H=canvas.height;
+  const img=ctx.createImageData(W,H), pixels=new Uint32Array(img.data.buffer);
+  pixels.fill(0xff000000);
+  for(let y=0;y<H;y++) for(let x=0;x<w;x++)
+    if(primes[y*w+x+1]) pixels[y*W+x]=0xffffffff;
+  ctx.putImageData(img,0,0);
+  count.value=w;
+}
+function schedule(){if(!pending){pending=true;requestAnimationFrame(draw);}}
+function setWidth(n){w=Math.max(1,Math.min(canvas.width,Math.round(n)));slider.value=w;schedule();}
+function resize(){
+  canvas.width=Math.max(1,innerWidth);
+  canvas.height=Math.max(1,innerHeight-document.querySelector("header").offsetHeight);
+  const limit=canvas.width*canvas.height;
+  if(primes.length<=limit) primes=sieve(limit);
+  slider.max=canvas.width;setWidth(w);
+}
+canvas.addEventListener("pointermove",e=>setWidth(e.clientX-canvas.getBoundingClientRect().left));
+canvas.addEventListener("pointerdown",e=>setWidth(e.clientX-canvas.getBoundingClientRect().left));
+slider.addEventListener("input",()=>setWidth(Number(slider.value)));
+window.addEventListener("resize",resize);
+const test=sieve(100);
+if(test[1]||!test[2]||!test[3]||test[4]||test[49]||!test[97]) throw Error("Prime sieve failed");
+resize();
+</script>
+</body>
+</html>
