@@ -6,13 +6,13 @@
 <title>Prime Harmony</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@900&family=Bebas+Neue&family=Oswald:wght@700&family=Teko:wght@700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@900&family=Bebas+Neue&family=Oswald:wght@700&family=Roboto:wght@400;500;700&family=Teko:wght@700&display=swap" rel="stylesheet">
 <style>
 html,body{margin:0;background:#000;color:#aaa;font:14px system-ui,sans-serif;overflow:hidden}
 canvas{display:block;touch-action:none;image-rendering:pixelated}
 header{position:fixed;bottom:0;left:0;right:0;padding:8px 12px;background:#111d;display:flex;align-items:center;gap:12px}
 input{flex:1;min-width:40px;max-width:300px} a{color:#aaa}
-#factor{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);color:white;pointer-events:none;white-space:nowrap;font-family:Anton,Impact,sans-serif;font-weight:400;font-size:clamp(36px,12vw,180px);line-height:1.1;text-shadow:0 0 3px #000,0 0 10px #000,0 2px 4px #000;z-index:1}
+#factor{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);color:white;pointer-events:none;white-space:nowrap;font-family:Roboto,Arial,sans-serif;font-weight:500;font-size:clamp(18px,6vw,90px);line-height:1.1;text-shadow:0 0 3px #000,0 0 10px #000,0 2px 4px #000;z-index:1}
 #factor sup{font-size:.5em;vertical-align:super;line-height:0}
 header{z-index:2;flex-wrap:wrap}
 select{background:#222;color:#ddd;border:1px solid #555;padding:4px}
@@ -21,7 +21,7 @@ select{background:#222;color:#ddd;border:1px solid #555;padding:4px}
 <body>
 <canvas id="art" aria-label="Prime numbers plotted as white pixels on black"></canvas>
 <div id="factor" aria-label="Prime factorisation"></div>
-<header><strong>Prime Harmony</strong><label for="width">Width</label><input id="width" type="range" min="1" value="600"><output id="count"></output><label for="font">Font</label><select id="font"><option value="Anton|400">Anton</option><option value="Oswald|700">Oswald Bold</option><option value="Bebas Neue|400">Bebas Neue</option><option value="Teko|700">Teko Bold</option><option value="Barlow Condensed|900">Barlow Condensed Black</option></select><a href="https://github.com/smcateer/prime_harmony">Source</a></header>
+<header><strong>Prime Harmony</strong><label for="width">Width</label><input id="width" type="range" min="1" value="600"><output id="count"></output><span title="Use left and right arrow keys to step by one pixel">← / →</span><label for="font">Font</label><select id="font"><option value="Roboto|500" selected>Roboto Medium</option><option value="Roboto|400">Roboto Regular</option><option value="Roboto|700">Roboto Bold</option><option value="Anton|400">Anton</option><option value="Oswald|700">Oswald Bold</option><option value="Bebas Neue|400">Bebas Neue</option><option value="Teko|700">Teko Bold</option><option value="Barlow Condensed|900">Barlow Condensed Black</option></select><a href="https://github.com/smcateer/prime_harmony">Source</a></header>
 <script>
 // Based on Stephen Mc Ateer's 2014 Prime Harmony sketch. GPL-2.0.
 "use strict";
@@ -51,7 +51,7 @@ function showFactor(n){
 }
 font.addEventListener("change",()=>{
   const [family,weight]=font.value.split("|");
-  factor.style.fontFamily='"'+family+'",Impact,sans-serif';
+  factor.style.fontFamily='"'+family+'",Arial,sans-serif';
   factor.style.fontWeight=weight;
   fitFactor();
   document.fonts.load(weight+' 100px "'+family+'"').then(fitFactor).catch(()=>{});
@@ -85,7 +85,18 @@ function resize(){
   if(primes.length<=limit) primes=sieve(limit);
   slider.max=canvas.width;setWidth(w);
 }
-canvas.addEventListener("pointermove",e=>setWidth(e.clientX-canvas.getBoundingClientRect().left));
+let lastPointerX=null;
+canvas.addEventListener("pointermove",e=>{
+  const x=Math.round(e.clientX-canvas.getBoundingClientRect().left);
+  if(x!==lastPointerX){lastPointerX=x;setWidth(x);}
+});
+window.addEventListener("keydown",e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.target.closest("select,textarea,[contenteditable],input:not([type=range])")) return;
+  if(e.key==="ArrowLeft"||e.key==="ArrowRight"){
+    e.preventDefault();
+    setWidth(w+(e.key==="ArrowRight"?1:-1));
+  }
+});
 canvas.addEventListener("pointerdown",e=>setWidth(e.clientX-canvas.getBoundingClientRect().left));
 slider.addEventListener("input",()=>setWidth(Number(slider.value)));
 window.addEventListener("resize",resize);
