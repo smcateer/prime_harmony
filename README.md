@@ -1,6 +1,6 @@
 # Prime Harmony
 
-Explore the harmonies of the primes.
+Explore the harmonies of the primes by moving your mouse around the screen, fine fune withe **←** or **→** on your keyboard. For some widths, you'll see vertical bars where there are no primes. Of course if you want to fully understand the pattern here, just read the recent proof of the Riemann Theorem.
 
 [View the interactive sketch](https://smcateer.github.io/prime_harmony/)
 
@@ -18,7 +18,7 @@ Explore the harmonies of the primes.
 
 ## Implementation
 
-The original Processing sketch was created by Stephen Mc Ateer on 29 November 2014. The browser version was produced with AI assistance (ChatGPT) in December 2026, based on the original sketch. It uses JavaScript Canvas, the Sieve of Eratosthenes, and Roboto at weight 100 and width 100%. The primality logic correctly excludes 1 and includes 2.
+The original Processing sketch was created by Stephen Mc Ateer on 29 November 2014. The browser version was produced with AI assistance (ChatGPT) in December 2026, based on the original sketch. It uses JavaScript Canvas, the Sieve of Eratosthenes, and Roboto at weight 100 and width 100%.
 
 Open `index.html` locally or use the GitHub Pages link above.
 
