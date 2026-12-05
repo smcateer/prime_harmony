@@ -7,7 +7,7 @@
 <title>Prime Harmony</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Roboto:wdth,wght@100,100&amp;display=swap&amp;text=0123456789%E2%81%B0%C2%B9%C2%B2%C2%B3%E2%81%B4%E2%81%B5%E2%81%B6%E2%81%B7%E2%81%B8%E2%81%B9%E2%86%90%E2%86%92" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wdth,wght@100,100&amp;display=swap&amp;text=0123456789%E2%81%B0%C2%B9%C2%B2%C2%B3%E2%81%B4%E2%81%B5%E2%81%B6%E2%81%B7%E2%81%B8%E2%81%B9%E2%86%90%E2%86%92random" rel="stylesheet">
 <style>
 html,body{margin:0;background:#000;color:#aaa;font:14px system-ui,sans-serif;overflow:hidden}
 canvas{display:block;touch-action:none;image-rendering:pixelated}
@@ -64,6 +64,18 @@ canvas{display:block;touch-action:none;image-rendering:pixelated}
   -webkit-text-stroke:6px #000;
   paint-order:stroke fill;
 }
+#controls{align-items:center}
+#modeBtn{display:grid;place-items:center}
+#modeBtn::before{
+  content:"";
+  display:block;
+  width:.65em;
+  height:.65em;
+  border-radius:50%;
+  border:1.5px solid white;
+  box-shadow:0 0 0 3px black,inset 0 0 0 2px black;
+}
+#modeBtn[aria-pressed="true"]::before{background:white}
 #controls button:active{transform:translateY(1px)}
 #controls button:focus-visible{outline:1px solid white}
 </style>
@@ -73,6 +85,7 @@ canvas{display:block;touch-action:none;image-rendering:pixelated}
 <div id="factor" aria-label="Prime factorisation"></div>
 <div id="controls" aria-label="Controls">
   <button id="leftBtn" type="button" aria-label="Previous width">←</button>
+  <button id="modeBtn" type="button" aria-label="Toggle random mode" aria-pressed="false"></button>
   <button id="rightBtn" type="button" aria-label="Next width">→</button>
 </div>
 <script>
@@ -82,6 +95,7 @@ canvas{display:block;touch-action:none;image-rendering:pixelated}
 // Cache the DOM elements used throughout the animation.
 const canvas=document.querySelector("#art"), ctx=canvas.getContext("2d",{alpha:false});
 const factor=document.querySelector("#factor");
+const modeBtn=document.querySelector("#modeBtn");
 
 // Return the prime factorisation of n as [prime, exponent] pairs.
 function factorise(n){
@@ -133,8 +147,32 @@ function sieve(limit){
 
 // w is both the active plot width and the number whose factors are displayed.
 // pending prevents multiple input events from queueing duplicate frames.
-let primes=new Uint8Array(0), w=600, pending=false;
-// Paint each prime as a white pixel. Numbers are laid out left-to-right in
+let primes=new Uint8Array(0), randomMask=new Uint8Array(0), w=600, pending=false;
+let randomMode=false;
+
+// Fixed, independent random pixels. Match the expected prime density in
+// dyadic intervals, and preserve existing values as the canvas grows.
+function extendRandom(limit){
+  const next=new Uint8Array(limit+1);
+  next.set(randomMask);
+  for(let lo=1;lo<=limit;lo*=2){
+    const hi=Math.min(limit+1,lo*2);
+    let count=0;
+    for(let n=lo;n<hi;n++) count+=primes[n];
+    const density=count/(hi-lo);
+    for(let n=Math.max(lo,randomMask.length);n<hi;n++)
+      next[n]=Math.random()<density?1:0;
+  }
+  randomMask=next;
+}
+function toggleMode(){
+  randomMode=!randomMode;
+  modeBtn.setAttribute("aria-pressed",String(randomMode));
+  canvas.setAttribute("aria-label",randomMode?"Fixed random sequence plotted as white pixels on black":"Prime numbers plotted as white pixels on black");
+  schedule();
+}
+
+// Paint each selected integer as a white pixel. Numbers are laid out left-to-right in
 // rows of w, so changing w rearranges the same sequence into a new pattern.
 function draw(){
   pending=false;
@@ -143,10 +181,15 @@ function draw(){
   // The packed values are opaque black and opaque white on little-endian
   // browsers, allowing the whole image to be filled efficiently.
   pixels.fill(0xff000000);
+  const source=randomMode?randomMask:primes;
   for(let y=0;y<H;y++) for(let x=0;x<w;x++)
-    if(primes[y*w+x+1]) pixels[y*W+x]=0xffffffff;
+    if(source[y*w+x+1]) pixels[y*W+x]=0xffffffff;
   ctx.putImageData(img,0,0);
-  showFactor(w);
+  if(randomMode){
+    factor.textContent="random";
+    factor.setAttribute("aria-label","Random mode");
+    fitFactor();
+  }else showFactor(w);
 }
 
 // Coalesce redraw requests into the browser's next animation frame.
@@ -161,7 +204,10 @@ function resize(){
   canvas.width=Math.max(1,innerWidth);
   canvas.height=Math.max(1,innerHeight);
   const limit=canvas.width*canvas.height;
-  if(primes.length<=limit) primes=sieve(limit);
+  if(primes.length<=limit){
+    primes=sieve(limit);
+    extendRandom(limit);
+  }
   setWidth(w);
 }
 
@@ -179,7 +225,9 @@ window.addEventListener("keydown",e=>{
   if(e.key==="ArrowLeft"||e.key==="ArrowRight"){
     e.preventDefault();
     setWidth(w+(e.key==="ArrowRight"?1:-1));
-  
+  }else if(e.key.toLowerCase()==="r"){
+    e.preventDefault();
+    if(!e.repeat) toggleMode();
   }
 });
 canvas.addEventListener("pointerdown",e=>setWidth(e.clientX-canvas.getBoundingClientRect().left));
@@ -215,6 +263,7 @@ function bindArrow(button, direction){
 }
 bindArrow(document.querySelector("#leftBtn"),-1);
 bindArrow(document.querySelector("#rightBtn"),1);
+modeBtn.addEventListener("click",toggleMode);
 window.addEventListener("resize",resize);
 
 // Fail fast if either of the two number-theory helpers regresses.
